@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golden Boot Shootout — Penalty Arcade '26</title>
+  <meta name="description" content="A World Cup themed penalty shootout arcade game. Beat the keeper, chase the streak, top the leaderboard." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Chakra+Petch:wght@500;700&family=Manrope:wght@400;600;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="crest" aria-hidden="true">
+      <span class="crest-star">★</span>
+      <span class="crest-ball">⚽</span>
+    </div>
+    <div class="wordmark">
+      <h1>Golden Boot <span class="wordmark-accent">Shootout</span></h1>
+      <p class="wordmark-sub">Penalty Arcade · Summer '26</p>
+    </div>
+    <button id="mute-toggle" class="icon-btn" type="button" aria-pressed="false" aria-label="Mute sound">
+      <span data-sound-on>🔊</span><span data-sound-off hidden>🔇</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ===================== GAME STAGE ===================== -->
+    <section class="stage" aria-label="Penalty shootout game">
+
+      <!-- Signature element: LED tournament scoreboard -->
+      <div class="scoreboard" role="status" aria-live="polite">
+        <div class="scoreboard-cell">
+          <span class="scoreboard-label">Kick</span>
+          <span class="scoreboard-value" id="hud-kick">–</span>
+        </div>
+        <div class="scoreboard-cell scoreboard-cell--wide">
+          <span class="scoreboard-label">Score</span>
+          <span class="scoreboard-value scoreboard-value--gold" id="hud-score">0</span>
+        </div>
+        <div class="scoreboard-cell">
+          <span class="scoreboard-label">Streak</span>
+          <span class="scoreboard-value" id="hud-streak">×1.0</span>
+        </div>
+      </div>
+
+      <!-- The pitch scene -->
+      <div class="scene" id="scene">
+        <div class="scene-sky" aria-hidden="true">
+          <div class="floodlight floodlight--left"></div>
+          <div class="floodlight floodlight--right"></div>
+          <div class="crowd"></div>
+        </div>
+
+        <div class="scene-pitch" aria-hidden="true"></div>
+
+        <div class="goal" aria-hidden="true">
+          <div class="goal-net"></div>
+          <div class="goal-frame"></div>
+
+          <!-- Keeper: simple original SVG figure -->
+          <svg id="keeper" class="keeper" viewBox="0 0 120 160" role="img" aria-label="Goalkeeper">
+            <circle cx="60" cy="28" r="16" class="keeper-skin" />
+            <rect x="42" y="44" width="36" height="52" rx="10" class="keeper-kit" />
+            <rect x="20" y="48" width="26" height="12" rx="6" class="keeper-kit" transform="rotate(-30 33 54)" />
+            <rect x="74" y="48" width="26" height="12" rx="6" class="keeper-kit" transform="rotate(30 87 54)" />
+            <circle cx="14" cy="42" r="8" class="keeper-glove" />
+            <circle cx="106" cy="42" r="8" class="keeper-glove" />
+            <rect x="44" y="94" width="12" height="44" rx="6" class="keeper-shorts" />
+            <rect x="64" y="94" width="12" height="44" rx="6" class="keeper-shorts" />
+            <rect x="42" y="134" width="16" height="10" rx="4" class="keeper-boot" />
+            <rect x="62" y="134" width="16" height="10" rx="4" class="keeper-boot" />
+          </svg>
+
+          <div id="reticle" class="reticle" aria-hidden="true">
+            <span class="reticle-ring"></span>
+          </div>
+        </div>
+
+        <div id="ball" class="ball" aria-hidden="true">⚽</div>
+
+        <p id="call" class="call" role="status" aria-live="assertive"></p>
+
+        <!-- ===== Intro panel ===== -->
+        <div id="panel-intro" class="panel">
+          <p class="panel-eyebrow">10 kicks · one keeper · no second chances</p>
+          <h2 class="panel-title">Beat the keeper.<br />Win the Golden Boot.</h2>
+          <ul class="rules">
+            <li><strong>Aim:</strong> a target sweeps across the goal — faster every kick.</li>
+            <li><strong>Shoot:</strong> click, tap, or press <kbd>Space</kbd> to strike.</li>
+            <li><strong>Score:</strong> corners pay 150, centre pays 100. Streaks multiply up to ×2.</li>
+            <li><strong>Beware:</strong> the keeper studies your habits and dives where you like to shoot.</li>
+          </ul>
+          <button id="btn-start" class="btn btn-primary" type="button">Kick off</button>
+        </div>
+
+        <!-- ===== End panel ===== -->
+        <div id="panel-end" class="panel" hidden>
+          <p class="panel-eyebrow">Full time</p>
+          <h2 class="panel-title" id="end-headline">Full time!</h2>
+
+          <dl class="final-stats">
+            <div><dt>Final score</dt><dd id="end-score">0</dd></div>
+            <div><dt>Goals</dt><dd id="end-goals">0 / 10</dd></div>
+            <div><dt>Best streak</dt><dd id="end-streak">0</dd></div>
+          </dl>
+
+          <form id="submit-form" class="submit-form" novalidate>
+            <label class="visually-hidden" for="player-name">Your name for the leaderboard</label>
+            <input
+              id="player-name"
+              name="player-name"
+              type="text"
+              maxlength="20"
+              autocomplete="nickname"
+              placeholder="Enter your name"
+              required
+            />
+            <button class="btn btn-primary" type="submit" id="btn-submit">Save score</button>
+          </form>
+          <p id="submit-status" class="submit-status" role="status"></p>
+
+          <button id="btn-restart" class="btn btn-ghost" type="button">Play again</button>
+        </div>
+      </div>
+
+      <p class="stage-hint" id="stage-hint">Click, tap, or press <kbd>Space</kbd> to shoot</p>
+    </section>
+
+    <!-- ===================== LEADERBOARD ===================== -->
+    <section class="board" aria-labelledby="board-title">
+      <div class="board-head">
+        <h2 id="board-title">Hall of Champions</h2>
+        <button id="btn-refresh" class="icon-btn" type="button" aria-label="Refresh leaderboard">↻</button>
+      </div>
+
+      <ol id="board-list" class="board-list">
+        <!-- rows injected by ui.js -->
+      </ol>
+      <p id="board-status" class="board-status">Loading standings…</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>An original fan-made arcade project · no official tournament branding used · built with vanilla JS + Express</p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

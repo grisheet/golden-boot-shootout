@@ -1,0 +1,28 @@
+{
+  "name": "golden-boot-shootout",
+  "version": "1.0.0",
+  "description": "A World Cup themed penalty shootout mini game with a Node/Express leaderboard API.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "keywords": [
+    "game",
+    "football",
+    "soccer",
+    "world-cup",
+    "penalty-shootout",
+    "express",
+    "leaderboard",
+    "vanilla-js"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
